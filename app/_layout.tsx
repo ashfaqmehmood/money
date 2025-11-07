@@ -4,17 +4,23 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
-import { Stack } from 'expo-router';
+import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { Stack, SplashScreen } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFinanceStore } from '@/store/useFinanceStore';
 import { getTheme } from '@/theme';
 import { initDatabase } from '@/lib/database';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ThemeProvider } from '@/lib/context/ThemeContext';
 
-export default function RootLayout() {
+// Keep splash screen visible while loading
+SplashScreen.preventAutoHideAsync();
+
+function RootLayoutContent() {
   const [isReady, setIsReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { isDarkMode } = useFinanceStore();
   const theme = getTheme(isDarkMode);
 
@@ -24,14 +30,26 @@ export default function RootLayout() {
         // Initialize database
         await initDatabase();
 
+        // Load seed data for demo (only on first launch)
+        const { loadSeedData } = await import('@/lib/seedData');
+        await loadSeedData();
+
         // Set system UI colors
         await SystemUI.setBackgroundColorAsync(theme.colors.background);
 
+        // Small delay to ensure smooth transition
+        await new Promise(resolve => setTimeout(resolve, 100));
+
         // Mark as ready
         setIsReady(true);
-      } catch (error) {
-        console.error('Initialization error:', error);
-        setIsReady(true); // Still show the app even if initialization fails
+
+        // Hide splash screen
+        await SplashScreen.hideAsync();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        setError(err instanceof Error ? err.message : 'Unknown error');
+        setIsReady(true);
+        await SplashScreen.hideAsync();
       }
     };
 
@@ -42,6 +60,19 @@ export default function RootLayout() {
     return (
       <View style={[styles.loading, { backgroundColor: theme.colors.background }]}>
         <ActivityIndicator size="large" color={theme.colors.primary} />
+        <Text style={[styles.loadingText, { color: theme.colors.mutedForeground }]}>
+          Loading Money...
+        </Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={[styles.loading, { backgroundColor: theme.colors.background }]}>
+        <Text style={[styles.errorText, { color: theme.colors.destructive }]}>
+          Failed to initialize: {error}
+        </Text>
       </View>
     );
   }
@@ -61,10 +92,29 @@ export default function RootLayout() {
   );
 }
 
+export default function RootLayout() {
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <RootLayoutContent />
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}
+
 const styles = StyleSheet.create({
   loading: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    padding: 24,
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+  },
+  errorText: {
+    fontSize: 14,
+    textAlign: 'center',
   },
 });

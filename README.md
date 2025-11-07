@@ -2,6 +2,13 @@
 
 A production-grade personal finance tracking app built with Expo, React Native, and modern UI/UX principles. Inspired by ShadCN design with a focus on minimal, sleek aesthetics and powerful functionality.
 
+[![Expo](https://img.shields.io/badge/Expo-52.0-000020.svg?style=flat&logo=expo)](https://expo.dev)
+[![React Native](https://img.shields.io/badge/React%20Native-0.76-61DAFB.svg?style=flat&logo=react)](https://reactnative.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6.svg?style=flat&logo=typescript)](https://www.typescriptlang.org)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
+
+> ⚡ **Production Ready**: Fully functional app with sample data, ready for EAS build and deployment to iOS/Android app stores.
+
 ## ✨ Features
 
 ### 🏠 Home Dashboard
@@ -147,22 +154,30 @@ A production-grade personal finance tracking app built with Expo, React Native, 
 
 ## 📱 Building for Production
 
-### iOS
-```bash
-npx expo build:ios
-```
+The app is production-ready and can be deployed immediately. See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed instructions.
 
-### Android
-```bash
-npx expo build:android
-```
+### Quick Start
 
-### EAS Build (Recommended)
 ```bash
+# Install EAS CLI
 npm install -g eas-cli
-eas build --platform ios
-eas build --platform android
+eas login
+
+# Build for both platforms
+npm run build:all
+
+# Or build individually
+npm run build:ios
+npm run build:android
 ```
+
+### Before Building
+
+1. **Add App Icons**: Place icon files in `assets/` (see `assets/README.md`)
+2. **Configure Project**: Update `app.json` with your bundle identifiers
+3. **Set API Keys**: Add OpenAI key to `.env` if using AI insights (optional)
+
+Full deployment guide: [DEPLOYMENT.md](DEPLOYMENT.md)
 
 ## 🎨 Design Philosophy
 
